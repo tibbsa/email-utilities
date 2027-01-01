@@ -9,6 +9,7 @@ use AshAllenDesign\EmailUtilities\Lists\DisposableDomainList;
 use AshAllenDesign\EmailUtilities\Lists\ListType;
 use AshAllenDesign\EmailUtilities\ListStoreManager;
 use AshAllenDesign\EmailUtilities\Stores\CacheListStore;
+use AshAllenDesign\EmailUtilities\Stores\DatabaseListStore;
 use AshAllenDesign\EmailUtilities\Stores\DiskListStore;
 use AshAllenDesign\EmailUtilities\Tests\Feature\TestCase;
 use AshAllenDesign\EmailUtilities\Tests\Support\InMemoryListStore;
@@ -129,6 +130,22 @@ class FetchDisposableEmailDomainsTest extends TestCase
             ->assertExitCode(Command::SUCCESS);
 
         $this->assertSame($domains, (new CacheListStore())->get(ListType::DisposableDomains));
+    }
+
+    #[Test]
+    public function command_stores_the_blocklist_using_the_database_driver(): void
+    {
+        (require __DIR__.'/../../../database/migrations/create_email_utilities_lists_table.php.stub')->up();
+
+        config(['email-utilities.storage.driver' => 'database']);
+
+        $domains = $this->fakeBlocklist();
+
+        $this->artisan(FetchDisposableEmailDomains::class)
+            ->expectsOutputToContain('Blocklist successfully fetched and stored.')
+            ->assertExitCode(Command::SUCCESS);
+
+        $this->assertSame($domains, (new DatabaseListStore())->get(ListType::DisposableDomains));
     }
 
     private function useInMemoryStore(): InMemoryListStore

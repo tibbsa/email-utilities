@@ -43,6 +43,10 @@ class EmailUtilitiesProvider extends ServiceProvider
             __DIR__.'/../lists/role-accounts.json' => base_path('role-accounts.json'),
         ], groups: ['email-utilities-lists']);
 
+        $this->publishes([
+            __DIR__.'/../database/migrations/create_email_utilities_lists_table.php.stub' => database_path('migrations/'.date('Y_m_d_His').'_create_email_utilities_lists_table.php'),
+        ], groups: ['email-utilities-migrations']);
+
         $this->validateConfig();
 
         $this->commands(FetchDisposableEmailDomains::class);

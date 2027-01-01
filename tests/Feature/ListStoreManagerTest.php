@@ -7,6 +7,7 @@ namespace AshAllenDesign\EmailUtilities\Tests\Feature;
 use AshAllenDesign\EmailUtilities\Contracts\ListStore;
 use AshAllenDesign\EmailUtilities\ListStoreManager;
 use AshAllenDesign\EmailUtilities\Stores\CacheListStore;
+use AshAllenDesign\EmailUtilities\Stores\DatabaseListStore;
 use AshAllenDesign\EmailUtilities\Stores\DiskListStore;
 use AshAllenDesign\EmailUtilities\Stores\FileListStore;
 use AshAllenDesign\EmailUtilities\Tests\Support\InMemoryListStore;
@@ -38,6 +39,7 @@ class ListStoreManagerTest extends TestCase
         $this->assertInstanceOf(FileListStore::class, $manager->store('file'));
         $this->assertInstanceOf(DiskListStore::class, $manager->store('disk'));
         $this->assertInstanceOf(CacheListStore::class, $manager->store('cache'));
+        $this->assertInstanceOf(DatabaseListStore::class, $manager->store('database'));
     }
 
     #[Test]

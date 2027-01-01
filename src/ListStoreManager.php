@@ -6,6 +6,7 @@ namespace AshAllenDesign\EmailUtilities;
 
 use AshAllenDesign\EmailUtilities\Contracts\ListStore;
 use AshAllenDesign\EmailUtilities\Stores\CacheListStore;
+use AshAllenDesign\EmailUtilities\Stores\DatabaseListStore;
 use AshAllenDesign\EmailUtilities\Stores\DiskListStore;
 use AshAllenDesign\EmailUtilities\Stores\FileListStore;
 use Illuminate\Support\Manager;
@@ -50,5 +51,10 @@ class ListStoreManager extends Manager
     public function createCacheDriver(): CacheListStore
     {
         return new CacheListStore();
+    }
+
+    public function createDatabaseDriver(): DatabaseListStore
+    {
+        return new DatabaseListStore();
     }
 }

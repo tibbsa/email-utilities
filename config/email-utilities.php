@@ -39,13 +39,15 @@ return [
     | running the "email-utilities:fetch-disposable-domains" command). When a
     | store does not hold a list, the package's built-in copy is used.
     |
-    | Supported drivers: "file", "disk", "cache".
+    | Supported drivers: "file", "disk", "cache", "database".
     |
     | file     - Local file paths. Uses the "disposable_email_list_path" and
     |            "role_accounts_list_path" options above.
     | disk     - A Laravel filesystem disk (e.g. "s3"). Useful when the local
     |            filesystem is ephemeral, such as on serverless platforms.
     | cache    - A Laravel cache store.
+    | database - A database table. Publish the migration with:
+    |            php artisan vendor:publish --tag=email-utilities-migrations
     |
     */
     'storage' => [
@@ -70,6 +72,12 @@ return [
             'prefix' => 'email-utilities',
             // Lifetime in seconds. `null` stores the lists forever.
             'ttl' => null,
+        ],
+
+        'database' => [
+            // The database connection to use. `null` uses your default connection.
+            'connection' => null,
+            'table' => 'email_utilities_lists',
         ],
 
     ],
