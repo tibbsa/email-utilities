@@ -39,12 +39,13 @@ return [
     | running the "email-utilities:fetch-disposable-domains" command). When a
     | store does not hold a list, the package's built-in copy is used.
     |
-    | Supported drivers: "file", "disk".
+    | Supported drivers: "file", "disk", "cache".
     |
     | file     - Local file paths. Uses the "disposable_email_list_path" and
     |            "role_accounts_list_path" options above.
     | disk     - A Laravel filesystem disk (e.g. "s3"). Useful when the local
     |            filesystem is ephemeral, such as on serverless platforms.
+    | cache    - A Laravel cache store.
     |
     */
     'storage' => [
@@ -56,6 +57,19 @@ return [
             'disk' => null,
             'disposable_email_list_path' => 'email-utilities/disposable-domains.json',
             'role_accounts_list_path' => 'email-utilities/role-accounts.json',
+        ],
+
+        'cache' => [
+            // The cache store to use. `null` uses your default store.
+            //
+            // Note: some cache backends cap the size of a single item, and the
+            // disposable domains list is a single large value (roughly 366 KB
+            // serialized as of January 2027, and growing). That is close to
+            // DynamoDB's 400 KB cap. Memcached's default cap is 1 MB.
+            'store' => null,
+            'prefix' => 'email-utilities',
+            // Lifetime in seconds. `null` stores the lists forever.
+            'ttl' => null,
         ],
 
     ],

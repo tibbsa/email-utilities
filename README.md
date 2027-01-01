@@ -301,7 +301,7 @@ For these setups, you can choose where the lists are stored using the `storage.d
 
 ```php
 'storage' => [
-    'driver' => 'disk', // "file" or "disk"
+    'driver' => 'disk', // "file", "disk", or "cache"
 ],
 ```
 
@@ -323,6 +323,22 @@ The available drivers are:
         ],
     ],
     ```
+
+- `cache` — A [Laravel cache store](https://laravel.com/docs/cache):
+
+    ```php
+    'storage' => [
+        'driver' => 'cache',
+        'cache' => [
+            'store' => null, // `null` uses your default store
+            'prefix' => 'email-utilities',
+            'ttl' => null, // lifetime in seconds; `null` stores the lists forever
+        ],
+    ],
+    ```
+
+    > [!WARNING]
+    > The disposable domains list is stored as a single cache item, and some backends cap item sizes. As of January 2027, the upstream list serializes to roughly 366 KB. That is well within Redis's limits and about a third of Memcached's default 1 MB cap, but around 90% of DynamoDB's 400 KB item cap. If your cache store is DynamoDB (e.g. Laravel Vapor's default), use the `disk` driver instead, as the fetch command will begin to fail once the list outgrows the cap.
 
 You can also register your own driver by extending the `ListStoreManager` (for example, from a service provider's `boot` method) with a class implementing the `AshAllenDesign\EmailUtilities\Contracts\ListStore` interface:
 

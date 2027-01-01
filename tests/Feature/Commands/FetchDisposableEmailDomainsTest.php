@@ -8,6 +8,7 @@ use AshAllenDesign\EmailUtilities\Commands\FetchDisposableEmailDomains;
 use AshAllenDesign\EmailUtilities\Lists\DisposableDomainList;
 use AshAllenDesign\EmailUtilities\Lists\ListType;
 use AshAllenDesign\EmailUtilities\ListStoreManager;
+use AshAllenDesign\EmailUtilities\Stores\CacheListStore;
 use AshAllenDesign\EmailUtilities\Stores\DiskListStore;
 use AshAllenDesign\EmailUtilities\Tests\Feature\TestCase;
 use AshAllenDesign\EmailUtilities\Tests\Support\InMemoryListStore;
@@ -114,6 +115,20 @@ class FetchDisposableEmailDomainsTest extends TestCase
         Storage::assertExists('email-utilities/disposable-domains.json');
 
         $this->assertSame($domains, (new DiskListStore())->get(ListType::DisposableDomains));
+    }
+
+    #[Test]
+    public function command_stores_the_blocklist_using_the_cache_driver(): void
+    {
+        config(['email-utilities.storage.driver' => 'cache']);
+
+        $domains = $this->fakeBlocklist();
+
+        $this->artisan(FetchDisposableEmailDomains::class)
+            ->expectsOutputToContain('Blocklist successfully fetched and stored.')
+            ->assertExitCode(Command::SUCCESS);
+
+        $this->assertSame($domains, (new CacheListStore())->get(ListType::DisposableDomains));
     }
 
     private function useInMemoryStore(): InMemoryListStore
